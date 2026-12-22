@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<title>Slapstick</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- On-screen controls (touch devices) -->
+  <div id="touch" class="layer" aria-hidden="true">
+    <div class="pad pad-p1">
+      <button class="tbtn tbtn-jump" data-player="p1" data-action="jump">JUMP</button>
+      <button class="tbtn tbtn-super" data-player="p1" data-action="super">SUPER</button>
+      <button class="tbtn tbtn-dir" data-player="p1" data-action="left">&#9664;</button>
+      <button class="tbtn tbtn-dir" data-player="p1" data-action="right">&#9654;</button>
+      <button class="tbtn tbtn-atk" data-player="p1" data-action="attack">HIT</button>
+    </div>
+    <div class="pad pad-p2">
+      <button class="tbtn tbtn-super" data-player="p2" data-action="super">SUPER</button>
+      <button class="tbtn tbtn-jump" data-player="p2" data-action="jump">JUMP</button>
+      <button class="tbtn tbtn-atk" data-player="p2" data-action="attack">HIT</button>
+      <button class="tbtn tbtn-dir" data-player="p2" data-action="left">&#9664;</button>
+      <button class="tbtn tbtn-dir" data-player="p2" data-action="right">&#9654;</button>
+    </div>
+  </div>
+
+  <button id="pauseBtn" class="icon-btn" aria-label="Pause">II</button>
+
+  <div id="overlays" class="layer">
+    <!-- Main menu -->
+    <section id="screen-menu" class="screen">
+      <div class="panel">
+        <h1 class="logo">SLAP<span>STICK</span></h1>
+        <p class="tagline">two sticks &middot; one arena</p>
+        <div class="menu-buttons">
+          <button class="btn primary" id="btn2p">2 PLAYERS</button>
+          <button class="btn primary" id="btnSolo">SOLO LADDER</button>
+          <button class="btn ghost" id="btnShop">BOXES<span class="coin-tag" id="menuCoins">0</span></button>
+        </div>
+        <div class="skins">
+          <div class="skin-row">
+            <span class="skin-label">P1</span>
+            <button class="swatch" data-skin="0" data-player="p1" style="--c:#ffb347" aria-label="Skin amber"></button>
+            <button class="swatch" data-skin="1" data-player="p1" style="--c:#ff5c6c" aria-label="Skin crimson"></button>
+            <button class="swatch" data-skin="2" data-player="p1" style="--c:#6fe3ff" aria-label="Skin frost"></button>
+          </div>
+          <div class="skin-row">
+            <span class="skin-label">P2</span>
+            <button class="swatch" data-skin="0" data-player="p2" style="--c:#ffb347" aria-label="Skin amber"></button>
+            <button class="swatch" data-skin="1" data-player="p2" style="--c:#ff5c6c" aria-label="Skin crimson"></button>
+            <button class="swatch" data-skin="2" data-player="p2" style="--c:#6fe3ff" aria-label="Skin frost"></button>
+          </div>
+        </div>
+        <p class="hint" id="menuHint"><span>P1 &nbsp;A/D move &middot; W jump &middot; S hit &middot; E super</span><span>P2 &nbsp;&larr;/&rarr; move &middot; &uarr; jump &middot; &darr; hit &middot; Space super</span></p>
+      </div>
+    </section>
+
+    <!-- Weapon boxes -->
+    <section id="screen-shop" class="screen hidden">
+      <div class="panel">
+        <h2 class="title">WEAPON BOXES</h2>
+        <p class="sub">A box gives one random weapon. Unlocked weapons spawn in the arena.<br>Duplicates refund <b>40</b> coins.</p>
+        <div class="shop-top">
+          <div class="coins-big"><span id="shopCoins">0</span><small>coins</small></div>
+          <button class="btn primary" id="btnOpenBox">OPEN BOX &middot; 150</button>
+        </div>
+        <div class="weapon-grid" id="weaponGrid"></div>
+        <p class="hint" id="shopMsg">&nbsp;</p>
+        <button class="btn ghost" id="btnShopBack">BACK</button>
+      </div>
+    </section>
+
+    <!-- End of match -->
+    <section id="screen-end" class="screen hidden">
+      <div class="panel">
+        <h2 class="title" id="endTitle">YOU WIN</h2>
+        <p class="sub" id="endSub">Match over</p>
+        <div class="coins-big"><span id="endCoins">0</span><small>coins earned</small></div>
+        <div class="menu-buttons">
+          <button class="btn primary" id="btnCollect">COLLECT</button>
+          <button class="btn ad" id="btnDouble">DOUBLE &middot; WATCH AD</button>
+          <button class="btn ghost" id="btnEndMenu">MAIN MENU</button>
+        </div>
+        <p class="hint" id="endMsg">&nbsp;</p>
+      </div>
+    </section>
+
+    <!-- Pause -->
+    <section id="screen-pause" class="screen hidden">
+      <div class="panel small">
+        <h2 class="title">PAUSED</h2>
+        <div class="menu-buttons">
+          <button class="btn primary" id="btnResume">RESUME</button>
+          <button class="btn ghost" id="btnQuit">QUIT TO MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/fighter.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
