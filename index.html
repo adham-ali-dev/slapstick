@@ -1,113 +1,220 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0a0d14">
-<title>Slapstick</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div id="stage">
-  <canvas id="game" width="1280" height="720"></canvas>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Slapstick</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
 
-  <!-- On-screen controls (touch devices) -->
-  <div id="touch" class="layer" aria-hidden="true">
-    <div class="pad pad-p1">
-      <button class="tbtn tbtn-jump" data-player="p1" data-action="jump">JUMP</button>
-      <button class="tbtn tbtn-super" data-player="p1" data-action="super">SUPER</button>
-      <button class="tbtn tbtn-dir" data-player="p1" data-action="left">&#9664;</button>
-      <button class="tbtn tbtn-dir" data-player="p1" data-action="right">&#9654;</button>
-      <button class="tbtn tbtn-atk" data-player="p1" data-action="attack">HIT</button>
-    </div>
-    <div class="pad pad-p2">
-      <button class="tbtn tbtn-super" data-player="p2" data-action="super">SUPER</button>
-      <button class="tbtn tbtn-jump" data-player="p2" data-action="jump">JUMP</button>
-      <button class="tbtn tbtn-atk" data-player="p2" data-action="attack">HIT</button>
-      <button class="tbtn tbtn-dir" data-player="p2" data-action="left">&#9664;</button>
-      <button class="tbtn tbtn-dir" data-player="p2" data-action="right">&#9654;</button>
-    </div>
-  </div>
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
 
-  <button id="pauseBtn" class="icon-btn" aria-label="Pause">II</button>
+#canvas {
+	display: block;
+}
 
-  <div id="overlays" class="layer">
-    <!-- Main menu -->
-    <section id="screen-menu" class="screen">
-      <div class="panel">
-        <h1 class="logo">SLAP<span>STICK</span></h1>
-        <p class="tagline">two sticks &middot; one arena</p>
-        <div class="menu-buttons">
-          <button class="btn primary" id="btn2p">2 PLAYERS</button>
-          <button class="btn primary" id="btnSolo">SOLO LADDER</button>
-          <button class="btn ghost" id="btnShop">BOXES<span class="coin-tag" id="menuCoins">0</span></button>
-        </div>
-        <div class="skins">
-          <div class="skin-row">
-            <span class="skin-label">P1</span>
-            <button class="swatch" data-skin="0" data-player="p1" style="--c:#ffb347" aria-label="Skin amber"></button>
-            <button class="swatch" data-skin="1" data-player="p1" style="--c:#ff5c6c" aria-label="Skin crimson"></button>
-            <button class="swatch" data-skin="2" data-player="p1" style="--c:#6fe3ff" aria-label="Skin frost"></button>
-          </div>
-          <div class="skin-row">
-            <span class="skin-label">P2</span>
-            <button class="swatch" data-skin="0" data-player="p2" style="--c:#ffb347" aria-label="Skin amber"></button>
-            <button class="swatch" data-skin="1" data-player="p2" style="--c:#ff5c6c" aria-label="Skin crimson"></button>
-            <button class="swatch" data-skin="2" data-player="p2" style="--c:#6fe3ff" aria-label="Skin frost"></button>
-          </div>
-        </div>
-        <p class="hint" id="menuHint"><span>P1 &nbsp;A/D move &middot; W jump &middot; S hit &middot; E super</span><span>P2 &nbsp;&larr;/&rarr; move &middot; &uarr; jump &middot; &darr; hit &middot; Space super</span></p>
-      </div>
-    </section>
+#canvas:focus {
+	outline: none;
+}
 
-    <!-- Weapon boxes -->
-    <section id="screen-shop" class="screen hidden">
-      <div class="panel">
-        <h2 class="title">WEAPON BOXES</h2>
-        <p class="sub">A box gives one random weapon. Unlocked weapons spawn in the arena.<br>Duplicates refund <b>40</b> coins.</p>
-        <div class="shop-top">
-          <div class="coins-big"><span id="shopCoins">0</span><small>coins</small></div>
-          <button class="btn primary" id="btnOpenBox">OPEN BOX &middot; 150</button>
-        </div>
-        <div class="weapon-grid" id="weaponGrid"></div>
-        <p class="hint" id="shopMsg">&nbsp;</p>
-        <button class="btn ghost" id="btnShopBack">BACK</button>
-      </div>
-    </section>
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
 
-    <!-- End of match -->
-    <section id="screen-end" class="screen hidden">
-      <div class="panel">
-        <h2 class="title" id="endTitle">YOU WIN</h2>
-        <p class="sub" id="endSub">Match over</p>
-        <div class="coins-big"><span id="endCoins">0</span><small>coins earned</small></div>
-        <div class="menu-buttons">
-          <button class="btn primary" id="btnCollect">COLLECT</button>
-          <button class="btn ad" id="btnDouble">DOUBLE &middot; WATCH AD</button>
-          <button class="btn ghost" id="btnEndMenu">MAIN MENU</button>
-        </div>
-        <p class="hint" id="endMsg">&nbsp;</p>
-      </div>
-    </section>
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
 
-    <!-- Pause -->
-    <section id="screen-pause" class="screen hidden">
-      <div class="panel small">
-        <h2 class="title">PAUSED</h2>
-        <div class="menu-buttons">
-          <button class="btn primary" id="btnResume">RESUME</button>
-          <button class="btn ghost" id="btnQuit">QUIT TO MENU</button>
-        </div>
-      </div>
-    </section>
-  </div>
-</div>
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
 
-<script src="js/core.js"></script>
-<script src="js/weapons.js"></script>
-<script src="js/fighter.js"></script>
-<script src="js/game.js"></script>
-<script src="js/render.js"></script>
-<script src="js/ui.js"></script>
-</body>
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43452,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
 </html>
+
