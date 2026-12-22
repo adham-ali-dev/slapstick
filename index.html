@@ -13,7 +13,7 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: #2f7fd0;
+	background-color: black;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -92,7 +92,42 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;padding:0;background:#2f7fd0;overflow:hidden;touch-action:none;width:100%;height:100%;}
+#canvas{position:fixed;left:50%;top:50%;transform-origin:50% 50%;display:block;touch-action:none;}
+#status{position:fixed;}
+</style>
+<script>
+(function(){
+function fit(){
+var c=document.getElementById('canvas');if(!c){return;}
+var w=window.innerWidth||document.documentElement.clientWidth;
+var h=window.innerHeight||document.documentElement.clientHeight;
+var rot=false;
+c.style.transform='none';window.__slapRotated=rot;
+}
+window.__slapFit=fit;
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){setTimeout(fit,150);setTimeout(fit,600);});
+if(document.readyState!=='loading'){fit();}else{document.addEventListener('DOMContentLoaded',fit);}
+setTimeout(fit,50);setTimeout(fit,400);setTimeout(fit,1200);
+var tab=/iPad|Tablet|PlayBook|Silk/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)>600);
+var ph=!tab&&/Android|iPhone|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
+window.__slapDevice=tab?'tablet':(ph?'phone':'desktop');
+var asked=false;
+function go(){
+if(asked){return;}
+asked=true;
+try{if(document.documentElement.requestFullscreen){var p=document.documentElement.requestFullscreen({navigationUI:'hide'});if(p&&p.catch){p.catch(function(){});}}}catch(e){}
+try{if(screen.orientation&&screen.orientation.lock){var q=screen.orientation.lock('landscape');if(q&&q.catch){q.catch(function(){});}}}catch(e){}
+fit();setTimeout(fit,300);
+}
+window.addEventListener('pointerdown',go);
+window.addEventListener('touchstart',go);
+window.addEventListener('keydown',go);
+})();
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -111,7 +146,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":80028,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":82748,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
